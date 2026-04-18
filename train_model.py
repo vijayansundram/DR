@@ -35,7 +35,7 @@ def preprocess_image(img):
     return preprocess_input(img)
 
 # -------- DATA AUGMENTATION --------
-datagen = ImageDataGenerator(
+train_datagen = ImageDataGenerator(
     preprocessing_function=preprocess_image,
     validation_split=0.2,
     rotation_range=20,
@@ -47,7 +47,12 @@ datagen = ImageDataGenerator(
     fill_mode='nearest'
 )
 
-train_gen = datagen.flow_from_directory(
+val_datagen = ImageDataGenerator(
+    preprocessing_function=preprocess_image,
+    validation_split=0.2
+)
+
+train_gen = train_datagen.flow_from_directory(
     DATASET_PATH,
     target_size=(IMG_SIZE, IMG_SIZE),
     batch_size=BATCH_SIZE,
@@ -55,7 +60,7 @@ train_gen = datagen.flow_from_directory(
     subset='training'
 )
 
-val_gen = datagen.flow_from_directory(
+val_gen = val_datagen.flow_from_directory(
     DATASET_PATH,
     target_size=(IMG_SIZE, IMG_SIZE),
     batch_size=BATCH_SIZE,
@@ -107,7 +112,7 @@ model.compile(
 
 # -------- CALLBACKS --------
 checkpoint = ModelCheckpoint(
-    "model.keras",
+    "model_binary.keras",
     monitor='val_accuracy',
     save_best_only=True,
     verbose=1
@@ -161,6 +166,6 @@ history_fine = model.fit(
 )
 
 # -------- SAVE MODEL --------
-model.save("model.keras")
+model.save("model_binary.keras")
 
 print("✅ TRAINING COMPLETED SUCCESSFULLY")

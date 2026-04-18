@@ -1,7 +1,24 @@
-archive
-env
-test
-train
-val
-input
-model.h5
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environments
+venv/
+env/
+.env
+
+# Datasets (Do not push to GitHub)
+dataset/
+input/
+
+# Temporary Uploads & Grad-CAM results
+static/uploads/*
+static/gradcam/*
+
+# Large model files (Optional - kept here for submission)
+# model_binary.keras
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -4,6 +4,7 @@ import os
 import cv2
 import numpy as np
 from werkzeug.utils import secure_filename
+from tensorflow.keras.applications.efficientnet import preprocess_input
 
 app = Flask(__name__)
 
@@ -18,9 +19,9 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(GRADCAM_FOLDER, exist_ok=True)
 
 # ---------------- LOAD MODEL ----------------
-model = tf.keras.models.load_model("model.keras")
+model = tf.keras.models.load_model("model_binary.keras")
 
-CLASS_NAMES = ['Mild', 'Moderate', 'No_DR', 'Proliferative_DR', 'Severe']
+CLASS_NAMES = ['Non-Referable DR (Healthy/Mild)', 'Referable DR (Moderate/Severe/Proliferative)']
 
 # ---------------- CHECK FILE ----------------
 def allowed_file(filename):
@@ -42,7 +43,7 @@ def preprocess_image(path):
     lab = cv2.merge((l, a, b))
     img = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
 
-    img = img / 255.0
+    img = preprocess_input(img)
     img = np.expand_dims(img, axis=0)
 
     return img
@@ -57,22 +58,18 @@ def analyze_prediction(preds):
     predicted_label = CLASS_NAMES[class_index]
 
     # 🔥 Confidence Handling
-    if confidence < 0.5:
-        final_label = "Uncertain DR Stage"
-        status = "danger"
-        message = "⚠ Very low confidence. Please upload a clearer image."
-    elif confidence < 0.7:
-        final_label = predicted_label
+    if confidence < 0.6:
+        final_label = "Uncertain Diagnosis"
         status = "warning"
-        message = "⚠ Low confidence prediction."
-    elif confidence < 0.85:
+        message = "⚠ Low confidence. Please upload a clearer image or consult a doctor."
+    elif class_index == 1:
         final_label = predicted_label
-        status = "info"
-        message = "Moderate confidence prediction."
+        status = "danger"
+        message = "⚠️ Model detected signs of Referable DR. Please consult an ophthalmologist."
     else:
         final_label = predicted_label
         status = "success"
-        message = "High confidence prediction."
+        message = "✅ Model did not detect signs of Referable DR. Regular checkups are still recommended."
 
     # 🔥 All class probabilities
     probabilities = []
