@@ -1,24 +1,26 @@
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[cod]
-*$py.class
-
-# Environments
-venv/
-env/
-.env
-
-# Datasets (Do not push to GitHub)
+# Dataset (Too large for GitHub)
 dataset/
+dataset_binary/
 input/
 
-# Temporary Uploads & Grad-CAM results
+# Model Files
+# We include the binary model so the app works immediately after cloning
+model_binary.keras
+!model_binary.keras
+
+# Python Environment
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Temporary Web Uploads
 static/uploads/*
 static/gradcam/*
+!static/uploads/.gitkeep
+!static/gradcam/.gitkeep
 
-# Large model files (Optional - kept here for submission)
-# model_binary.keras
-
-# OS files
+# IDE files
+.vscode/
+.idea/
 .DS_Store
-Thumbs.db
